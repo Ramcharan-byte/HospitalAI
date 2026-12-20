@@ -1,0 +1,32 @@
+frontend/src/start-hospitalai.bat
+# Python
+
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Databases and vector storage
+*.db
+*.sqlite
+*.sqlite3
+chroma_db/
+
+# Uploaded documents
+data/
+*.pdf
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Logs
+*.log
+
+# Local backup files
+*.backup
