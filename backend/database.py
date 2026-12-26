@@ -1,15 +1,31 @@
 
+from dotenv import load_dotenv
 import os
+
+load_dotenv()
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
 
 # Use the cloud database URL when provided.
 # Otherwise, use SQLite for local development.
-DATABASE_URL = os.getenv(
-    "DATABASE_URL",
-    "sqlite:///./hospitalai.db"
-)
+DATABASE_URL = os.getenv("DATABASE_URL")
+
+if not DATABASE_URL:
+    raise RuntimeError("DATABASE_URL is missing")
+
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = DATABASE_URL.replace(
+        "postgres://",
+        "postgresql+psycopg://",
+        1
+    )
+elif DATABASE_URL.startswith("postgresql://"):
+    DATABASE_URL = DATABASE_URL.replace(
+        "postgresql://",
+        "postgresql+psycopg://",
+        1
+    )
 
 # SQLite requires this additional connection setting.
 connect_args = (
