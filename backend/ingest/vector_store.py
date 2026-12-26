@@ -2,18 +2,19 @@
 from pathlib import Path
 
 from langchain_chroma import Chroma
-from langchain_ollama import OllamaEmbeddings
+from langchain_community.embeddings.fastembed import FastEmbedEmbeddings
 
 
-# Initialize Ollama embedding model
-embeddings = OllamaEmbeddings(
-    model="nomic-embed-text"
+# Initialize FastEmbed locally on the backend
+embeddings = FastEmbedEmbeddings(
+    model_name="BAAI/bge-small-en-v1.5"
 )
 
 # Database storage location
 DB_PATH = Path(__file__).resolve().parents[1] / "chroma_db"
 
-COLLECTION_NAME = "hospital_documents"
+# Use a new collection because the embedding model has changed
+COLLECTION_NAME = "hospital_documents_fastembed"
 
 
 def get_vector_store():
@@ -25,24 +26,19 @@ def get_vector_store():
 
 
 def store_documents(chunks, document_id: str):
-    # Connect to ChromaDB
     vector_store = get_vector_store()
 
-    # Attach the uploaded PDF's ID to every chunk
     for chunk in chunks:
         chunk.metadata["document_id"] = document_id
 
-    # Store chunks and their embeddings
     vector_store.add_documents(chunks)
 
     return vector_store
 
 
 def delete_document_vectors(document_id: str):
-    # Connect to ChromaDB
     vector_store = get_vector_store()
 
-    # Delete only chunks belonging to this document
     vector_store.delete(
         where={"document_id": document_id}
     )
